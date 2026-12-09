@@ -5,10 +5,8 @@ import {
   AlertTriangle,
   Download,
   LineChart,
-  RotateCcw,
   Search,
   Share,
-  Trash2,
 } from 'lucide-react';
 import { findPriorLoggedPrice, normalizeItemKey } from '@/lib/analytics';
 import { exportSubmissionsAsCsv, exportSubmissionsAsJson } from '@/lib/exportData';
@@ -18,15 +16,11 @@ import { PriceHistoryChart } from './PriceHistoryChart';
 interface Props {
   submissions: ReceiptSubmission[];
   onOpenExposeCard: (payload: ExposeCardPayload) => void;
-  onResetStarter: () => void;
-  onClearLocal: () => void;
 }
 
 export function PriceFeedTab({
   submissions,
   onOpenExposeCard,
-  onResetStarter,
-  onClearLocal,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [mismatchOnly, setMismatchOnly] = useState(false);
@@ -268,25 +262,6 @@ export function PriceFeedTab({
           </div>
         )}
       </section>
-
-      <footer className="flex flex-wrap items-center justify-end gap-2 text-xs">
-        <button
-          type="button"
-          onClick={onResetStarter}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Restore Starter Data</span>
-        </button>
-        <button
-          type="button"
-          onClick={onClearLocal}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 font-semibold text-red-700 transition-colors hover:bg-red-50"
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Clear Local Cache</span>
-        </button>
-      </footer>
     </div>
   );
 }

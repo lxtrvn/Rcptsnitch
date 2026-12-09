@@ -14,6 +14,7 @@ import {
   selectSupportedBarcodeFormats,
 } from './barcodeLookup';
 import { formatCameraErrorMessage } from './barcodeScanner';
+import { STARTER_SUBMISSIONS } from './storage';
 import type { ReceiptSubmission } from './types';
 
 test('parseReceiptText extracts store chain, city/state, date/time, UPC, and ignores summary lines', () => {
@@ -206,6 +207,22 @@ test('formatCameraErrorMessage returns clear user guidance per error type', () =
   const missing = new Error('Requested device not found');
   missing.name = 'NotFoundError';
   assert.match(formatCameraErrorMessage(missing), /no camera device/i);
+});
+
+test('STARTER_SUBMISSIONS includes Nov and Dec 2026 US receipts with valid line items', () => {
+  const nov = STARTER_SUBMISSIONS.filter((s) => s.purchasedAt.startsWith('2026-11'));
+  const dec = STARTER_SUBMISSIONS.filter((s) => s.purchasedAt.startsWith('2026-12'));
+  assert.ok(nov.length >= 5);
+  assert.ok(dec.length >= 4);
+
+  for (const sub of STARTER_SUBMISSIONS) {
+    assert.ok(sub.storeChain.length > 0);
+    assert.ok(sub.items.length > 0);
+    for (const item of sub.items) {
+      assert.ok(item.name.length > 0);
+      assert.ok(item.chargedPrice > 0);
+    }
+  }
 });
 
 

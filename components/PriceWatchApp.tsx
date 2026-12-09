@@ -4,9 +4,7 @@ import { useEffect, useState } from 'react';
 import { BarChart3, Receipt } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import {
-  clearLocalSubmissions,
   fetchSubmissions,
-  resetStarterData,
   saveSubmission,
 } from '@/lib/storage';
 import type { ExposeCardPayload, ReceiptSubmission } from '@/lib/types';
@@ -38,16 +36,6 @@ export function PriceWatchApp() {
     const res = await saveSubmission(submission);
     setSubmissions((prev) => [res.saved, ...prev]);
     return res;
-  };
-
-  const handleResetStarter = () => {
-    const seeded = resetStarterData();
-    setSubmissions(seeded);
-  };
-
-  const handleClearLocal = () => {
-    clearLocalSubmissions();
-    setSubmissions([]);
   };
 
   return (
@@ -135,8 +123,6 @@ export function PriceWatchApp() {
               <PriceFeedTab
                 submissions={submissions}
                 onOpenExposeCard={setExposePayload}
-                onResetStarter={handleResetStarter}
-                onClearLocal={handleClearLocal}
               />
             )}
           </motion.div>
