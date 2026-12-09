@@ -1,9 +1,3 @@
-export interface SupabaseConfig {
-  url: string;
-  anonKey: string;
-  enabled: boolean;
-}
-
 export interface ReceiptLineItem {
   id: string;
   name: string;

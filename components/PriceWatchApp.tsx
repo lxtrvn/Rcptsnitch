@@ -1,51 +1,32 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BarChart3, Receipt } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import {
   clearLocalSubmissions,
   fetchSubmissions,
-  loadSupabaseConfig,
   resetStarterData,
-  retrySupabaseSync,
   saveSubmission,
-  saveSupabaseConfig,
 } from '@/lib/storage';
-import type { ExposeCardPayload, ReceiptSubmission, SupabaseConfig } from '@/lib/types';
+import type { ExposeCardPayload, ReceiptSubmission } from '@/lib/types';
 import { ExposeCardModal } from './ExposeCardModal';
 import { LogReceiptTab } from './LogReceiptTab';
 import { PriceFeedTab } from './PriceFeedTab';
-import { SupabaseConfigBar } from './SupabaseConfigBar';
 
 type ActiveTab = 'log' | 'feed';
 
 export function PriceWatchApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('log');
-  const [supabaseConfig, setSupabaseConfig] = useState<SupabaseConfig>({
-    url: '',
-    anonKey: '',
-    enabled: false,
-  });
   const [submissions, setSubmissions] = useState<ReceiptSubmission[]>([]);
-  const [remoteError, setRemoteError] = useState<string | undefined>();
   const [exposePayload, setExposePayload] = useState<ExposeCardPayload | null>(null);
-
-  const refreshFeed = useCallback(async (cfg: SupabaseConfig) => {
-    const res = await fetchSubmissions(cfg);
-    setSubmissions(res.submissions);
-    setRemoteError(res.remoteError);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
     const init = async () => {
-      const cfg = loadSupabaseConfig();
-      const res = await fetchSubmissions(cfg);
+      const res = await fetchSubmissions();
       if (cancelled) return;
-      setSupabaseConfig(cfg);
       setSubmissions(res.submissions);
-      setRemoteError(res.remoteError);
     };
     void init();
     return () => {
@@ -53,21 +34,8 @@ export function PriceWatchApp() {
     };
   }, []);
 
-  const handleConfigChange = (next: SupabaseConfig) => {
-    saveSupabaseConfig(next);
-    setSupabaseConfig(next);
-    void refreshFeed(next);
-  };
-
-  const handleRetrySync = async () => {
-    const res = await retrySupabaseSync(supabaseConfig);
-    setSubmissions(res.submissions);
-    setRemoteError(res.remoteError);
-  };
-
   const handleSubmitReceipt = async (submission: ReceiptSubmission) => {
-    const res = await saveSubmission(submission, supabaseConfig);
-    setRemoteError(res.remoteError);
+    const res = await saveSubmission(submission);
     setSubmissions((prev) => [res.saved, ...prev]);
     return res;
   };
@@ -85,14 +53,6 @@ export function PriceWatchApp() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-slate-50 text-slate-900">
-        {/* Top Optional Supabase Configuration Panel */}
-        <SupabaseConfigBar
-          config={supabaseConfig}
-          onChange={handleConfigChange}
-          onRetrySync={handleRetrySync}
-          remoteError={remoteError}
-        />
-
         {/* Compact Sticky Header (<= 56px on mobile, obeying 15% sticky height cap) */}
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">

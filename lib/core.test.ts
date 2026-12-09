@@ -14,7 +14,6 @@ import {
   selectSupportedBarcodeFormats,
 } from './barcodeLookup';
 import { formatCameraErrorMessage } from './barcodeScanner';
-import { formatSupabaseError } from './storage';
 import type { ReceiptSubmission } from './types';
 
 test('parseReceiptText extracts store chain, city/state, date/time, UPC, and ignores summary lines', () => {
@@ -207,28 +206,6 @@ test('formatCameraErrorMessage returns clear user guidance per error type', () =
   const missing = new Error('Requested device not found');
   missing.name = 'NotFoundError';
   assert.match(formatCameraErrorMessage(missing), /no camera device/i);
-});
-
-test('formatSupabaseError formats PostgreSQL 42501 and 42P01 payloads clearly', () => {
-  const perm = formatSupabaseError(
-    401,
-    JSON.stringify({
-      code: '42501',
-      details: null,
-      hint: 'Grant the required privileges to the current role with: GRANT INSERT ON public.receipt_submissions TO anon;',
-      message: 'permission denied for table receipt_submissions',
-    })
-  );
-  assert.match(perm, /code 42501/i);
-  assert.match(perm, /grant select and insert/i);
-
-  const missingTable = formatSupabaseError(
-    404,
-    JSON.stringify({ code: '42P01', message: 'relation does not exist' })
-  );
-  assert.match(missingTable, /does not exist yet/i);
-
-  assert.equal(formatSupabaseError(500, 'Internal error'), 'Supabase HTTP 500: Internal error');
 });
 
 

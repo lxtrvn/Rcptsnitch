@@ -36,7 +36,6 @@ interface Props {
   submissions: ReceiptSubmission[];
   onSubmitReceipt: (submission: ReceiptSubmission) => Promise<{
     saved: ReceiptSubmission;
-    remoteError?: string;
   }>;
   onOpenExposeCard: (payload: ExposeCardPayload) => void;
 }
@@ -294,10 +293,8 @@ export function LogReceiptTab({
       const res = await onSubmitReceipt(submission);
       setLastSubmitted(res.saved);
       setFormMessage({
-        type: res.remoteError ? 'info' : 'success',
-        text: res.remoteError
-          ? `Saved locally (Supabase sync failed: ${res.remoteError})`
-          : 'Submission saved to the ledger. Generate a shareable PNG Expose Card below.',
+        type: 'success',
+        text: 'Submission saved to the ledger. Generate a shareable PNG Expose Card below.',
       });
     } finally {
       setSubmitting(false);
