@@ -1,0 +1,6 @@
+{
+  "name": "PriceWatch — Grocery Receipt & Shelf-Tag Ledger",
+  "description": "Mobile-first client-side web app for crowdsourcing grocery receipts, cropping sensitive info, running in-browser OCR, tracking shelf-tag price mismatches, and generating shareable PNG expose cards.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
